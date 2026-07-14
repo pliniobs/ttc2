@@ -50,14 +50,16 @@
 #define TASK_DATA_LOG_INIT_TIMEOUT_MS           5000                /**< Wait time to initialize the task in milliseconds. */
 
 #define DATA_LOG_CIMATELITE_FILE_NAME           "cimatelite_log"
-/**
- * \brief Data IDs.
- */
-typedef enum
-{
-    DATA_LOG_CIMATELITE_OK = 0,
-    DATA_LOG_CIMATELITE_ERROR = 0,
-} data_log_err_t;
+
+
+#define TASK_DATA_LOG_OBDH_LOG_FILE_NAME "OBDH_Data"
+#define TASK_DATA_LOG_EPS_LOG_FILE_NAME "EPS_Data"
+#define TASK_DATA_LOG_TTC0_LOG_FILE_NAME "TTC0_Data"
+#define TASK_DATA_LOG_TTC1_LOG_FILE_NAME "TTC1_Data"
+#define TASK_DATA_LOG_ANTENA_LOG_FILE_NAME "ANTENA_Data"
+#define TASK_DATA_LOG_EDC_LOG_FILE_NAME "EDC_Data"
+#define TASK_DATA_LOG_PAYLOADX_LOG_FILE_NAME "PAYLOADX_Data"
+#define TASK_DATA_LOG_CIMATELITE_LOG_FILE_NAME "CIMATELITE_Data"
 
 /**
  * \brief Data IDs.
@@ -80,66 +82,8 @@ extern xTaskHandle xTaskDataLogHandle;
 void vTaskDataLog(void* p);
 
 
-/**
- * @brief Initialize the Cimatelite log file in the filesystem.
- *
- * Ensures the log file named by `DATA_LOG_CIMATELITE_FILE_NAME` exists.
- * If the file cannot be created or opened, an error code is returned.
- *
- * @return DATA_LOG_CIMATELITE_OK on success
- * @return DATA_LOG_CIMATELITE_ERROR on failure
- */
-data_log_err_t  xTaskDataLog_Initialize_Cimatelite_Log(void);
 
 
-/**
- * @brief Get the current size (in entries) of the Cimatelite log file.
- *
- * This function reads the size of the file identified by
- * `DATA_LOG_CIMATELITE_FILE_NAME` and places the result in `log_size`.
- *
- * @param[out] log_size Pointer to a uint32_t that will receive the file size in bytes.
- *
- * @return DATA_LOG_CIMATELITE_OK on success and `log_size` is updated
- * @return DATA_LOG_CIMATELITE_ERROR if an error occurred (e.g., filesystem not initialized or file missing)
- */
-data_log_err_t  xTaskDataLog_Get_Cimatelite_Log_Size(uint32_t *log_size);
-
-/**
- * @brief Append a Cimatelite telemetry record to the Cimatelite log file.
- *
- * The function should open the log file, append the provided `log_data`
- * structure and close the file. The exact binary layout written depends on
- * the definition of `cimatelite_telemetry_t`.
- *
- * @param[in] log_data Telemetry structure to append to the log.
- *
- * @return DATA_LOG_CIMATELITE_OK on success
- * @return DATA_LOG_CIMATELITE_ERROR on failure
- */
-data_log_err_t  xTaskDataLog_Insert_Cimatelite_Log_Data(cimatelite_telemetry_t log_data);
-
-/**
- * @brief Clear (truncate/recreate) the Cimatelite log file.
- *
- * Removes the existing log file and recreates it empty. This function
- * acquires the filesystem semaphore while operating to ensure exclusive
- * access.
- *
- * @return DATA_LOG_CIMATELITE_OK on success
- * @return LIB_LOG_ERROR on failure
- */
-data_log_err_t  xTaskDataLog_Clear_Cimatelite_Log(void);
-
-/**
- * \brief Reads data from the Cimatelite log file.
- *
- * \param log_data Pointer to the buffer where the read data will be stored.
- * \param start_index The index of the first element to read.
- *
- * \return DATA_LOG_CIMATELITE_OK if successful, otherwise DATA_LOG_CIMATELITE_ERROR.
- */
-data_log_err_t  xTaskDataLog_Read_Cimatelite_Log(cimatelite_telemetry_t *log_data, uint32_t start_index);
 #endif /* DATA_LOG_H_ */
 
 /** \} End of data_log group */
