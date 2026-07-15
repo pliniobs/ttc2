@@ -130,3 +130,103 @@ data_log_err_t fs_append_bytes(lfs_t *lfs,
 
   return DATA_LOG_OK;
 }
+
+/**
+ * @brief Returns the number of log entries stored in a file.
+ *
+ * The function assumes that:
+ * - Each log entry has a fixed size
+ * - The file contains only log entries of the same type
+ *
+ * @param lfs              Pointer to the LittleFS instance.
+ * @param filename         File name/path.
+ * @param entry_size       Size of each log entry structure in bytes.
+ * @param entry_count      Pointer to output variable for the entry count.
+ *
+ * @return DATA_LOG_CIMATELITE_OK if successful, otherwise DATA_LOG_CIMATELITE_ERROR.
+ *
+ */
+data_log_err_t fs_get_log_entry_count(lfs_t *lfs, const char *filename, size_t entry_size, uint32_t *entry_count) {
+  int ret;
+  lfs_file_t file;
+  lfs_soff_t file_size;
+
+  /* Basic parameter validation */
+  if ((lfs == NULL) ||
+      (filename == NULL) ||
+      (entry_size == 0U) ||
+      (entry_count == NULL)) {
+    return DATA_LOG_ERROR_NULL_POINTER;
+  }
+
+  *entry_count = 0U;
+
+  /* Open file in read-only mode */
+  ret = lfs_file_open(lfs, &file, filename, LFS_O_RDONLY);
+  if (ret < 0) {
+    return DATA_LOG_ERROR;  // File open failed
+  }
+
+  /* Get file size */
+  file_size = lfs_file_size(lfs, &file);
+  if (file_size < 0) {
+    lfs_file_close(lfs, &file);
+    return DATA_LOG_ERROR;  // File open failed
+  }
+
+  /* Close file */
+  ret = lfs_file_close(lfs, &file);
+  if (ret < 0) {
+    return DATA_LOG_ERROR;  // File open close
+  }
+
+  /* Calculate number of entries */
+  *entry_count = (uint32_t)(file_size / (lfs_soff_t)entry_size);
+
+  return DATA_LOG_OK;
+}
+
+/**
+ * @brief Clears the contents of a file without deleting it.
+ *
+ * The file remains present in the filesystem after this operation.
+ *
+ * @param lfs        Pointer to the LittleFS instance.
+ * @param filename   File name/path.
+ *
+ *
+ * @return DATA_LOG_CIMATELITE_OK if successful, otherwise DATA_LOG_CIMATELITE_ERROR.
+ *
+ */
+data_log_err_t fs_clear_file(lfs_t *lfs, const char *filename) {
+  int ret;
+  lfs_file_t file;
+
+  /* Basic parameter validation */
+  if ((lfs == NULL) || (filename == NULL)) {
+    return DATA_LOG_ERROR_NULL_POINTER;
+  }
+
+  /*
+   * Open file with:
+   * - Read/Write access
+   * - Create if it does not exist
+   * - Truncate to zero length
+   */
+  ret = lfs_file_open(lfs,
+                      &file,
+                      filename,
+                      LFS_O_RDWR | LFS_O_CREAT | LFS_O_TRUNC);
+
+  if (ret < 0) {
+    return DATA_LOG_ERROR;
+  }
+
+  /* Close file */
+  ret = lfs_file_close(lfs, &file);
+  if (ret < 0) {
+    return DATA_LOG_ERROR;  //
+  }
+
+  return DATA_LOG_OK;
+}

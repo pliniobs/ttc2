@@ -56,4 +56,36 @@ data_log_err_t fs_read_bytes(lfs_t *lfs,
                               lfs_soff_t offset);
 
 
+/**
+ * @brief Returns the number of log entries stored in a file.
+ *
+ * The function assumes that:
+ * - Each log entry has a fixed size
+ * - The file contains only log entries of the same type
+ *
+ * @param lfs              Pointer to the LittleFS instance.
+ * @param filename         File name/path.
+ * @param entry_size       Size of each log entry structure in bytes.
+ * @param entry_count      Pointer to output variable for the entry count.
+ *
+ * @return DATA_LOG_CIMATELITE_OK if successful, otherwise DATA_LOG_CIMATELITE_ERROR.
+ *
+ */
+
+data_log_err_t fs_get_log_entry_count(lfs_t *lfs, const char *filename, size_t entry_size, uint32_t *entry_count);
+
+/**
+ * @brief Clears the contents of a file without deleting it.
+ *
+ * The file remains present in the filesystem after this operation.
+ *
+ * @param lfs        Pointer to the LittleFS instance.
+ * @param filename   File name/path.
+ *
+ *
+ * @return DATA_LOG_CIMATELITE_OK if successful, otherwise DATA_LOG_CIMATELITE_ERROR.
+ *
+ */
+data_log_err_t fs_clear_file(lfs_t *lfs, const char *filename);
+
 #endif /* APP_TASKS_FILE_OPERATIONS_H_ */

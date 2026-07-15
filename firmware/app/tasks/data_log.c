@@ -229,8 +229,6 @@ void vTaskDataLog(void *p)
         }
         /* TTC 1 data END */
 
-
-
         /* Antenna data */
         file_op_return = fs_append_bytes(&lfs, TASK_DATA_LOG_ANTENA_LOG_FILE_NAME, (void*)&sat_data_buf.antenna, sizeof(antenna_telemetry_t));
         if (file_op_return != DATA_LOG_OK)
@@ -274,7 +272,7 @@ void vTaskDataLog(void *p)
         }
         /* Payload-X data END */
 
-        /* Plinio Data */
+        /* CIMATELITE Data */
         file_op_return = fs_append_bytes(&lfs, TASK_DATA_LOG_CIMATELITE_LOG_FILE_NAME, (void*) &sat_data_buf.cimatelite, sizeof(cimatelite_telemetry_t));
         if (file_op_return != DATA_LOG_OK)
         {
@@ -286,7 +284,7 @@ void vTaskDataLog(void *p)
             sys_log_print_event_from_module(SYS_LOG_ERROR, TASK_DATA_LOG_NAME,"Error writing the Cimatelite data to the flash memory!");
             sys_log_new_line();
         }
-        /* Plinio Data END */
+        /* CIMATELITE Data END */
 
         vTaskDelayUntil(&last_cycle, pdMS_TO_TICKS(TASK_DATA_LOG_PERIOD_MS));
     }
